@@ -1,53 +1,35 @@
-import numpy as np
-from time import time
-from dataclasses import dataclass, field
-from itertools import combinations, product
-from collections import defaultdict
 from re import findall
-from tqdm import tqdm
 from ortools.sat.python import cp_model
-from utils import read, print_answers
+from tqdm import tqdm
+from utils import read
 
 raw = read(2025, 10).split("\n")
 # raw = read().split("\n")
 
 machines = []
 for line in raw:
-    a, b, c = findall(r"\[(.*)\] (.*)\{(.*)}", line)[0]
-    target = tuple([x == "#" for x in a])
+    _, b, c = findall(r"\[(.*)\] (.*)\{(.*)}", line)[0]
     buttons = [tuple(map(int, x.split(","))) for x in findall(r"\(([,\d]*)\)", b)]
     buttons = sorted(buttons, key=lambda x: (len(x), x))[::-1]
     jolts = tuple(map(int, c.split(",")))
-    machines.append((target, buttons, jolts))
-
-
-machine = machines[18]
-_, buttons, jolts = machine
-
-rules = sorted(
-    [(jolt, [ib for ib, btn in enumerate(buttons) if ij in btn]) for ij, jolt in enumerate(jolts)],
-    key=lambda x: len(x[1]),
-)
+    machines.append((buttons, jolts))
 
 
 def press(btn, times, rules):
     # print(f"Rules: {rules}")
     # print(f"Pressing {btn} {times} times")
-    seen = {}
-    nxt = []
-    for n, rl in rules:
+    nxt = {}
+    for rl, n in rules:
         if btn in rl:
             if n < times:
                 return  # infeasible
-            if len(rl) == 1:
-                if n != times:
-                    return  # infeasible
-                continue  
-            nxt.append((n - times, [x for x in rl if x != btn]))
-        else:
-            nxt.append((n, rl))
-    # return sorted(nxt)
-    return sorted(nxt, key=lambda x: len(x[1]))
+            rl = tuple([x for x in rl if x != btn])
+            n = n - times
+        if rl in nxt and nxt[rl] != n:
+            return  # infeasible
+        if rl:
+            nxt[rl] = n
+    return sorted(nxt.items(), key=lambda x: len(x[0]))
     
 
 def solve(rules, cnt=0):
@@ -55,7 +37,7 @@ def solve(rules, cnt=0):
         # print(f"SOLUTION: {cnt}")
         # print()
         return cnt
-    (times, rl) = rules[0]
+    (rl, times) = rules[0]
     todo = [times] if len(rl) == 1 else range(times + 1)
     return min(
         [solve(_rules, cnt + t) for t in todo 
@@ -64,9 +46,8 @@ def solve(rules, cnt=0):
     )
 
 
-
 def solve_ilp(machine):
-    _, buttons, jolts = machine
+    buttons, jolts = machine
 
     model = cp_model.CpModel()
     x = [model.NewIntVar(0, 1000, f"x{i}") for i in range(len(buttons))]
@@ -86,12 +67,25 @@ def solve_ilp(machine):
     solver.Solve(model)
     return sum(solver.Value(v) for v in x)
 
+a = b = 0
+for machine in tqdm(machines):
+    buttons, jolts = machine
+    rules = sorted([
+        (tuple([ib for ib, btn in enumerate(buttons) if ij in btn]), jolt)
+        for ij, jolt in enumerate(jolts)
+    ], key=lambda x: len(x[0]))
 
+    a += solve(rules)
+    b += solve_ilp(machine)
+
+
+
+for in tqdm()
 
 # rules = [(0, [4]), (4, [4])]
 %time solve(rules)
 
-press(0, 4, rules)
+press(0, 1, rules)
 
 _rules = press(0, 20, rules)
 
