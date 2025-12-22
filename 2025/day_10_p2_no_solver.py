@@ -85,32 +85,37 @@ def solve(rules, cnt=0):
 #     )
 
 
-def solve_ilp(machine):
-    buttons, jolts = machine
+# def solve_ilp(machine):
+#     buttons, jolts = machine
 
-    model = cp_model.CpModel()
-    x = [model.NewIntVar(0, 1000, f"x{i}") for i in range(len(buttons))]
+#     model = cp_model.CpModel()
+#     x = [model.NewIntVar(0, 1000, f"x{i}") for i in range(len(buttons))]
 
-    coeffs = [[0 for _ in range(len(buttons))] for _ in range(len(jolts))]
-    for i, b in enumerate(buttons):
-        for j in b:
-            coeffs[j][i] = 1
+#     coeffs = [[0 for _ in range(len(buttons))] for _ in range(len(jolts))]
+#     for i, b in enumerate(buttons):
+#         for j in b:
+#             coeffs[j][i] = 1
 
-    for cf, jolt in zip(coeffs, jolts):
-        ixs = [i for i, val in enumerate(cf) if val]
-        model.Add(sum(x[i] for i in ixs) == jolt)
+#     for cf, jolt in zip(coeffs, jolts):
+#         ixs = [i for i, val in enumerate(cf) if val]
+#         model.Add(sum(x[i] for i in ixs) == jolt)
 
-    model.Minimize(sum(x))
+#     model.Minimize(sum(x))
 
-    solver = cp_model.CpSolver()
-    solver.Solve(model)
-    return sum(solver.Value(v) for v in x)
+#     solver = cp_model.CpSolver()
+#     solver.Solve(model)
+#     return sum(solver.Value(v) for v in x)
 
 
 machine = machines[36]
 buttons, jolts = machine
 
 rules = get_rules(buttons, jolts)
+
+# everybody = set.union(*[set(x) for x in rules])
+# occur = {x: sum(1 for rl in rules if x in rl) for x in everybody}
+# nmax = {x: min(v for rl, v in rules.items() if x in rl) for x in everybody}
+
 
 solve(rules)
 
