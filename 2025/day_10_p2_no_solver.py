@@ -15,9 +15,29 @@ for line in raw:
     machines.append((buttons, jolts))
 
 
+def get_rules(buttons, jolts):
+    rules = {
+        tuple([ib for ib, btn in enumerate(buttons) if ij in btn]): jolt
+        for ij, jolt in enumerate(jolts)
+    }
+    keep_boiling = True
+    while keep_boiling:
+        keep_boiling = False
+        keys = list(rules.keys())
+        for a in keys:
+            sa = set(a)
+            for b in keys:
+                sb = set(b)
+                if (a in rules and b in rules) and (a != b) and (sa & sb == sa):
+                    keep_boiling = True
+                    n2 = rules.pop(b)
+                    rules[tuple(sb - sa)] = n2 - rules[a] 
+    return rules
+
 def press(btn, times, rules):
     # print(f"Rules: {rules}")
     # print(f"Pressing {btn} {times} times")
+    
     nxt = {}
     for rl, n in rules.items():
         if btn in rl:
@@ -32,16 +52,15 @@ def press(btn, times, rules):
     return nxt
     
 
-def solve(rules, maxes, cnt=0):
+def solve(rules, cnt=0):
     if len(rules) == 0:
         # print(f"SOLUTION: {cnt}")
         # print()
         return cnt
-    (rl, times) = sorted(rules.items(), key=lambda x: (len(x[0]), x[1]))[0]
-    times = min(times, maxes[rl[0]])
-    todo = [times] if len(rl) == 1 else range(times, -1, -1)
+    (rl, times) = sorted(rules.items(), key=lambda x: len(x[0]))[0]
+    todo = [times] if len(rl) == 1 else range(times + 1)
     return min(
-        [solve(_rules, maxes, cnt + t) for t in todo 
+        [solve(_rules, cnt + t) for t in todo 
         if (_rules := press(rl[0], t, rules)) is not None]
         or [999]
     )
@@ -88,40 +107,21 @@ def solve_ilp(machine):
     return sum(solver.Value(v) for v in x)
 
 
-machine = machines[21]
+machine = machines[36]
 buttons, jolts = machine
 
-rules = {
-    tuple([ib for ib, btn in enumerate(buttons) if ij in btn]): jolt
-    for ij, jolt in enumerate(jolts)
-}
+rules = get_rules(buttons, jolts)
 
-keys = list(rules.keys())
-for a in keys:
-    sa = set(a)
-    for b in keys:
-        sb = set(b)
-        if (a in rules and b in rules) and (a != b) and (sa & sb == sa):
-            n2 = rules.pop(b)
-            rules[tuple(sb - sa)] = n2 - rules[a] 
-
-
-maxes = [min(v for k, v in rules.items() if i in k) for i in range(len(buttons))]
-
-%time solve(rules, maxes)
-%lprun -f press solve(rules)
+solve(rules)
 
 
 a = b = 0
 for machine in tqdm(machines):
     buttons, jolts = machine
-    rules = sorted([
-        (tuple([ib for ib, btn in enumerate(buttons) if ij in btn]), jolt)
-        for ij, jolt in enumerate(jolts)
-    ], key=lambda x: len(x[0]))
+    rules = get_rules(buttons, jolts)
 
     a += solve(rules)
-    b += solve_ilp(machine)
+    # b += solve_ilp(machine)
 
 
 
