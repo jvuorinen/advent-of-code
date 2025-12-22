@@ -46,6 +46,25 @@ def solve(rules, cnt=0):
     )
 
 
+
+# def solve(rules, cnt=0, best=None):
+#     best = best or [999]
+#     if cnt > best[0]:
+#         return 999
+#     if len(rules) == 0:
+#         best[0] = min(best[0], cnt)
+#         # print(f"SOLUTION: {cnt}")
+#         # print()
+#         return cnt
+#     (rl, times) = rules[0]
+#     todo = [times] if len(rl) == 1 else list(range(times + 1))
+#     return min(
+#         [solve(_rules, cnt + t, best) for t in todo 
+#         if (_rules := press(rl[0], t, rules)) is not None]
+#         or [999]
+#     )
+
+
 def solve_ilp(machine):
     buttons, jolts = machine
 
@@ -67,6 +86,17 @@ def solve_ilp(machine):
     solver.Solve(model)
     return sum(solver.Value(v) for v in x)
 
+
+machine = machines[21]
+buttons, jolts = machine
+rules = sorted([
+        (tuple([ib for ib, btn in enumerate(buttons) if ij in btn]), jolt)
+        for ij, jolt in enumerate(jolts)
+    ], key=lambda x: len(x[0]))
+
+%time solve(rules)
+
+
 a = b = 0
 for machine in tqdm(machines):
     buttons, jolts = machine
@@ -80,13 +110,11 @@ for machine in tqdm(machines):
 
 
 
-for in tqdm()
-
 # rules = [(0, [4]), (4, [4])]
-%time solve(rules)
+# %time solve(rules)
 
-press(0, 1, rules)
+# press(0, 1, rules)
 
-_rules = press(0, 20, rules)
+# _rules = press(0, 20, rules)
 
-press(1, 8, _rules)
+# press(1, 8, _rules)
