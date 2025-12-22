@@ -19,7 +19,7 @@ def press(btn, times, rules):
     # print(f"Rules: {rules}")
     # print(f"Pressing {btn} {times} times")
     nxt = {}
-    for rl, n in rules:
+    for rl, n in rules.items():
         if btn in rl:
             if n < times:
                 return  # infeasible
@@ -29,7 +29,7 @@ def press(btn, times, rules):
             return  # infeasible
         if rl:
             nxt[rl] = n
-    return sorted(nxt.items(), key=lambda x: len(x[0]))
+    return nxt
     
 
 def solve(rules, cnt=0):
@@ -37,7 +37,7 @@ def solve(rules, cnt=0):
         # print(f"SOLUTION: {cnt}")
         # print()
         return cnt
-    (rl, times) = rules[0]
+    (rl, times) = sorted(rules.items(), key=lambda x: (len(x[0]), x[1]))[0]
     todo = [times] if len(rl) == 1 else range(times + 1)
     return min(
         [solve(_rules, cnt + t) for t in todo 
@@ -89,12 +89,13 @@ def solve_ilp(machine):
 
 machine = machines[21]
 buttons, jolts = machine
-rules = sorted([
-        (tuple([ib for ib, btn in enumerate(buttons) if ij in btn]), jolt)
-        for ij, jolt in enumerate(jolts)
-    ], key=lambda x: len(x[0]))
+rules = {
+    tuple([ib for ib, btn in enumerate(buttons) if ij in btn]): jolt
+    for ij, jolt in enumerate(jolts)
+}
 
 %time solve(rules)
+%lprun -f press solve(rules)
 
 
 a = b = 0
