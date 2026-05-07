@@ -4,3 +4,4 @@ tmp.*
 .DS_Store
 inputs/*
 .env
+uv.lock
