@@ -7,7 +7,7 @@ dependencies = [
     "numpy",
     "pandas",
     "sympy",
-    "jupyter",
+    "ipykernel",
     "tqdm",
     "seaborn",
     "networkx",
@@ -15,9 +15,11 @@ dependencies = [
     "numba",
     "pytest",
     "pylint",
+    "requests",
     "ruff",
-    "ortools>=9.14.6206",
-    "line-profiler>=5.0.0",
+    "ortools",
+    "line-profiler",
+    "Pillow==12.3.0",
 ]
 
 [tool.ruff]
