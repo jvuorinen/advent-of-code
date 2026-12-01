@@ -1,18 +1,13 @@
-from itertools import combinations, permutations, product, count, cycle
-from functools import reduce, cache
-from collections import Counter, defaultdict, deque
+from collections import Counter
 from math import prod
-import numpy as np
-from re import findall
-import networkx as nx
-from tqdm import tqdm
 from utils import read, print_answers
 
-# raw = read().split("\n")
 raw = read(2026, 1).split("\n")
 
+C = Counter(map(int, raw))
+s = sorted(C, key=C.get)
 
-a1 = None
-a2 = None
+a1 = prod(s[-3:])
+a2 = prod(s[:3])
 
 print_answers(a1, a2, day=99)
