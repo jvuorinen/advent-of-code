@@ -2,7 +2,7 @@
 name = "advent-of-code"
 version = "0.1.0"
 description = "Advent of Code solutions"
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 dependencies = [
     "numpy",
     "pandas",
@@ -19,7 +19,6 @@ dependencies = [
     "ruff",
     "ortools",
     "line-profiler",
-    "Pillow==12.3.0",
 ]
 
 [tool.ruff]
