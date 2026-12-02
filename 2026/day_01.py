@@ -10,4 +10,4 @@ s = sorted(C, key=C.get)
 a1 = prod(s[-3:])
 a2 = prod(s[:3])
 
-print_answers(a1, a2, day=99)
+print_answers(a1, a2, day=1)

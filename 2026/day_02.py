@@ -1,8 +1,7 @@
 from utils import read, print_answers
 
 
-def solve(code, part1, d=0, Q=None):
-    Q = Q or "oygbvr"
+def solve(code, part1, d=0, Q="oygbvr"):
     if not code:
         return d
     code = code if part1 else "".join(sorted(list(code), key=Q.index)[::-1])
