@@ -4,8 +4,11 @@ from utils import read, print_answers
 def solve(code):
     return next(
         size for size in range(1, len(code) + 1)
-        if all(len({code[j] for j in range(i, len(code), size)} - {"?"}) <= 1
-            for i in range(size))
+        if all(
+            len(
+                {code[j] for j in range(i, len(code), size)} - {"?"}
+            ) <= 1 for i in range(size)
+        )
     )
 
 
