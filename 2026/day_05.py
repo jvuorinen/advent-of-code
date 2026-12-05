@@ -1,7 +1,4 @@
-import sys
 from utils import read, print_answers
-
-sys.setrecursionlimit(10_000)
 
 
 def press(x, button):
@@ -21,19 +18,25 @@ def press(x, button):
         return int(str(x) + todo)
 
 
-def solve(x=0, seen=None, p=0, pmax=None):
-    seen = seen or set()
-    if (x in seen) or (x > 9999) or (p > pmax):
-        return
-    seen.add(x)
-    for b in buttons:
-        solve(press(x, b), seen, p + 1, pmax)
+def solve(pmax):
+    seen = set()
+    Q = [(0, 0)]
+    while Q:
+        x, p = Q.pop()
+        if x > 9999:
+            continue
+        seen.add(x)
+        if p < pmax:
+            for b in buttons:
+                _x = press(x, b)
+                if _x not in seen:
+                    Q.append((_x, p+1))
     return sum(seen)
 
 
 buttons = read(2026, 5).split(" ")
 
-a1 = solve(pmax=3)
-a2 = solve(pmax=9999)
+a1 = solve(3)
+a2 = solve(9999)
 
 print_answers(a1, a2, day=5)
