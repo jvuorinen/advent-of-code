@@ -23,14 +23,13 @@ def solve(pmax):
     Q = [(0, 0)]
     while Q:
         x, p = Q.pop()
-        if x > 9999:
+        if x > 9999 or p > pmax:
             continue
         seen.add(x)
-        if p < pmax:
-            for b in buttons:
-                _x = press(x, b)
-                if _x not in seen:
-                    Q.append((_x, p+1))
+        for b in buttons:
+            _x = press(x, b)
+            if _x not in seen:
+                Q.append((_x, p+1))
     return sum(seen)
 
 
