@@ -20,16 +20,17 @@ def press(x, button):
 
 def solve(pmax):
     seen = set()
-    Q = [(0, 0)]
-    while Q:
-        x, p = Q.pop()
-        if x > 9999 or p > pmax:
-            continue
-        seen.add(x)
-        for b in buttons:
-            _x = press(x, b)
-            if _x not in seen:
-                Q.append((_x, p+1))
+    todo = [0]
+    for _ in range(pmax+1):
+        _todo = []
+        for x in todo:
+            if x > 9999:
+                continue
+            seen.add(x)
+            for b in buttons:
+                if (_x := press(x, b)) not in seen:
+                    _todo.append(_x)
+        todo = _todo
     return sum(seen)
 
 
