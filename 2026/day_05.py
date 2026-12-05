@@ -1,16 +1,8 @@
-from itertools import combinations, permutations, product, count, cycle
-from functools import reduce, cache
-from collections import Counter, defaultdict, deque
-from math import prod
-import numpy as np
-from re import findall
-import networkx as nx
-from tqdm import tqdm
-from random import sample
+import sys
 from utils import read, print_answers
 
-# buttons = read().split(" ")
-buttons = read(2026, 5).split(" ")
+sys.setrecursionlimit(10_000)
+
 
 def press(x, button):
     todo = button[1:-1]
@@ -28,16 +20,20 @@ def press(x, button):
     else:
         return int(str(x) + todo)
 
-stuff = set()
-for i in range(0, 4):
-    for prm in product(buttons, repeat=i):
-        x = 0
-        for b in prm:
-            x = press(x, b)
-        stuff.add(x)
-        # print(prm, x)
 
-a1 = sum(stuff)
-a2 = None
+def solve(x=0, seen=None, p=0, pmax=None):
+    seen = seen or set()
+    if (x in seen) or (x > 9999) or (p > pmax):
+        return
+    seen.add(x)
+    for b in buttons:
+        solve(press(x, b), seen, p + 1, pmax)
+    return sum(seen)
+
+
+buttons = read(2026, 5).split(" ")
+
+a1 = solve(pmax=3)
+a2 = solve(pmax=9999)
 
 print_answers(a1, a2, day=5)
