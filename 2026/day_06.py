@@ -33,7 +33,7 @@ def parse_grid(raw):
 def solve_2(P):
     P = P.copy()
     get_position = lambda node: next(a for a, b in P.items() if b==node)
-    for _ in range(3): 
+    for _ in range(2): 
         for _ in range(4):
             t1 = (47+30j) - get_position('1')
             t2 = (29+59j) - get_position('2')
