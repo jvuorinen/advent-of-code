@@ -33,7 +33,7 @@ def parse_grid(raw):
 def solve_2(P):
     P = P.copy()
     get_position = lambda node: next(a for a, b in P.items() if b==node)
-    for _ in range(2): 
+    for _ in range(3): 
         for _ in range(4):
             t1 = (47+30j) - get_position('1')
             t2 = (29+59j) - get_position('2')
@@ -41,9 +41,9 @@ def solve_2(P):
             if t1 == t2 == t3:
                 P = {a + t1: b for a, b in P.items()}
                 p = get_position('2026')
-                # return f"{int(p.real)},{int(p.imag)}"
+                return f"{int(p.real)},{int(p.imag)}"
             P = {a * 1j: b for a, b in P.items()}  # rotate 90
-        P = {-a: b for a, b in P.items()}  # flip
+        P = {a.conjugate(): b for a, b in P.items()}  # flip
 
 
 raw = read(2026, 6).split("\n")
