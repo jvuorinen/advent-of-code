@@ -5,7 +5,7 @@ from utils import read, print_answers
 raw = read(2026, 7)
 lines = raw.split("\n")
 
-
+# Solve linear system
 VARS = {x: i for i, x in enumerate(set(findall(r"[A-Z]+", raw)))}
 
 A = []
@@ -36,12 +36,12 @@ for line in lines:
         S.append(0)
 
 
+x, _, _, _ = np.linalg.lstsq(np.array(A), np.array(S))
+
+# Format answers
 def round_and_format(c):
     _c = np.round(c)
     return f"{int(_c.real)},{int(_c.imag)}"
-
-
-x, _, _, _ = np.linalg.lstsq(np.array(A), np.array(S), rcond=None)
 
 a1 = round_and_format(x[VARS["SHOVEL"]])
 a2 = round_and_format(x[VARS["X"]])
