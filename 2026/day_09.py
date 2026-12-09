@@ -9,11 +9,9 @@ from tqdm import tqdm
 import sys
 from utils import read, print_answers
 
-sys.setrecursionlimit(50000)
 
-
-# raw = read().split("\n")
-raw = read(2026, 9).split("\n")
+raw = read().split("\n")
+# raw = read(2026, 9).split("\n")
 
 D = {r - i*1j:c for i, line in enumerate(raw) for r, c in enumerate(line)}
 
@@ -55,6 +53,8 @@ def do_forced_moves(D):
         for x, c in D.items():
             if c == ".":
                 ps = get_possible(x, D)
+                if not ps:
+                    return
                 if len(ps) == 1:
                     D = step(D, x, ps[0])
                     keep_going = True
@@ -69,15 +69,24 @@ def get_cost(D):
     return s
 
 
-# def solve(D):
-#     _D = D.copy()
-#     do_forced_moves(D)
-
+def solve(D):
+    if '.' not in D.values():
+        return D
+    for x, c in D.items():
+        if c == '.':
+            possibles = get_possible(x, D)
+            nxt = do_forced_moves(step(D, x, possibles[0]))
+            if nxt:
+                solution = solve(nxt)
+                if solution:
+                    return solution
+    
 
 D = do_forced_moves(D)
 print(get_cost(D))
 
 
+print(get_cost(solve(D)))
 
 
 a1 = 0
@@ -85,7 +94,7 @@ a2 = None
 
 print_answers(a1, a2, day=9)
 
-
+solve(D)
 
 
 # 1853455
